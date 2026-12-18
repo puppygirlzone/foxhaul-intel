@@ -1,6 +1,6 @@
 [package]
 name = "foxhaul-intel"
-version = "0.1.1"
+version = "0.1.2"
 description = "Haul route check for EVE Online"
 authors = ["FoxHaul"]
 edition = "2021"
