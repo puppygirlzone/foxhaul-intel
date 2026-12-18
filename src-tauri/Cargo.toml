@@ -1,6 +1,6 @@
 [package]
 name = "foxhaul-intel"
-version = "0.1.0"
+version = "0.1.1"
 description = "Haul route check for EVE Online"
 authors = ["FoxHaul"]
 edition = "2021"
@@ -21,7 +21,7 @@ guard = { path = "../guard" }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 keyring = "3"
 rfd = "0.15"
-rusqlite = { version = "0.32", features = ["bundled"] }
+rusqlite = { version = "0.44", default-features = false, features = ["bundled"] }
 sha2 = "0.10"
 base64 = "0.22"
 rand = "0.8"
