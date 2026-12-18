@@ -1,0 +1,36 @@
+[package]
+name = "foxhaul-intel"
+version = "0.1.0"
+description = "Haul route check for EVE Online"
+authors = ["FoxHaul"]
+edition = "2021"
+
+[lib]
+name = "foxhaul_intel_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+guard = { path = "../guard" }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+guard = { path = "../guard" }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+keyring = "3"
+rfd = "0.15"
+rusqlite = { version = "0.32", features = ["bundled"] }
+sha2 = "0.10"
+base64 = "0.22"
+rand = "0.8"
+url = "2"
+open = "5"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
