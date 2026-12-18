@@ -38,6 +38,6 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: FoxHaul Intel ${{ github.ref_name }}
           releaseBody: |
-            Linux and Windows builds of FoxHaul Intel.
+            Linux and Windows builds of FoxHaul Intel. The star map is in the installer.
             The Windows installer is unsigned, so SmartScreen may warn before it opens.
           args: --bundles ${{ matrix.bundles }}

@@ -258,10 +258,19 @@ async fn load_universe(app: tauri::AppHandle) -> Result<String, String> {
         .map_err(|_| "The star map could not be read.".to_string())?
 }
 
+/// Paths under Tauri's resource directory. `tauri.conf.json` lists
+/// `resources/universe.sqlite`, and the bundler keeps that directory, so an
+/// installed package has the file at `$RESOURCE/resources/universe.sqlite`
+/// (`/usr/lib/FoxHaul Intel/resources/universe.sqlite` on Linux). A lookup of
+/// bare `universe.sqlite` misses it and the app says the snapshot is missing.
+const SNAPSHOT_RELATIVES: &[&str] = &["resources/universe.sqlite", "universe.sqlite"];
+
 fn universe_file(app: &tauri::AppHandle) -> Result<PathBuf, String> {
-    if let Ok(resource) = app.path().resolve("universe.sqlite", tauri::path::BaseDirectory::Resource) {
-        if resource.is_file() {
-            return Ok(resource);
+    for relative in SNAPSHOT_RELATIVES {
+        if let Ok(resource) = app.path().resolve(relative, tauri::path::BaseDirectory::Resource) {
+            if resource.is_file() {
+                return Ok(resource);
+            }
         }
     }
     let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources").join("universe.sqlite");
@@ -353,4 +362,26 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running FoxHaul Intel");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::SNAPSHOT_RELATIVES;
+
+    #[test]
+    fn packaged_star_map_uses_the_path_the_installer_ships() {
+        let conf: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).expect("tauri.conf.json");
+        let listed = conf["bundle"]["resources"]
+            .as_array()
+            .expect("bundle.resources list")
+            .iter()
+            .filter_map(|value| value.as_str())
+            .collect::<Vec<_>>();
+        assert!(
+            listed.contains(&SNAPSHOT_RELATIVES[0]),
+            "the first lookup must be a path Tauri copies into the package, listed {listed:?}"
+        );
+        let dev = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources").join("universe.sqlite");
+        assert!(dev.is_file(), "src-tauri/resources/universe.sqlite has to be in the repo");
+    }
 }
