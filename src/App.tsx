@@ -35,7 +35,7 @@ import type { Kill } from "./core/kills.ts";
 import { assertZkillPage, eveSystemLink } from "./core/links.ts";
 import { rescore } from "./core/rescore.ts";
 import type { Suggestion, Universe } from "./core/universe.ts";
-import { buildUniverse } from "./core/universe.ts";
+import { buildUniverse, searchSuggestions } from "./core/universe.ts";
 import { attachNames, characterIds, parseKillList, parseRedisq, redisqUrl, zkillSystemUrl } from "./core/zkill.ts";
 import { fixtureRoute, fixtureUniverse, isFixture } from "./fixture.ts";
 
@@ -81,12 +81,8 @@ function wait(ms: number): Promise<void> {
 }
 
 function suggestionsFor(universe: Universe | null, query: string): Suggestion[] {
-  if (!universe || query.trim().length < 2) return [];
-  const resolved = universe.resolve(query);
-  const typed = query.trim().toLowerCase();
-  if (resolved.kind === "station" && resolved.station.name.toLowerCase() === typed) return [];
-  if (resolved.kind === "system" && resolved.system.name.toLowerCase() === typed) return [];
-  return universe.suggest(query);
+  if (!universe) return [];
+  return searchSuggestions(universe, query);
 }
 
 async function withNames(kills: Map<number, Kill[]>): Promise<Map<number, Kill[]>> {

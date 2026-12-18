@@ -182,6 +182,7 @@ export async function checkRoute(input: {
     fetched.kills,
     input.universe.gatesBySystem,
     input.universe.isHaulShip,
+    input.universe.isShip,
     fetched.failed,
   );
   const seen = new Set<number>();

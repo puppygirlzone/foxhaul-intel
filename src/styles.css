@@ -257,18 +257,24 @@ textarea { min-height: 5.5rem; resize: vertical; }
 .badge.danger { color: #ffd7d4; background: var(--danger-wash); }
 .badge.caution { color: #ffe7a3; background: var(--caution-wash); }
 .badge.muted { color: var(--muted); background: rgba(255, 251, 255, 0.06); }
+.badge.count { color: #ffd7b0; background: var(--glow); }
 
 .ok { color: var(--ok); }
 .bad { color: #ffb4ae; }
 .dock-headline { margin: 0.35rem 0; font-size: 1.02rem; }
 
-.kills { display: grid; gap: 0.55rem; }
+.kills { display: grid; gap: 0.45rem; }
 .kill {
-  border-top: 1px solid var(--line);
-  padding-top: 0.55rem;
   display: grid;
-  gap: 0.25rem;
+  gap: 0.35rem;
+  background: var(--input);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.55rem 0.65rem;
 }
+.kill-top { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; }
+.kill-ship { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+.kill-time { flex: none; color: var(--muted); font-size: 0.78rem; }
 .kill button.link, button.link {
   background: transparent;
   color: var(--link);

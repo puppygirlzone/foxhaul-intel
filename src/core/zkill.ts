@@ -71,6 +71,7 @@ export function parseKillmail(raw: unknown, shipName: (typeId: number) => string
     const parsed = pilot(attacker.character_id);
     if (parsed) attackers.push(parsed);
   }
+  const ships = (shipTypeId > 0 ? 1 : 0) + rawAttackers.length;
   return {
     id,
     time: row.killmail_time,
@@ -80,6 +81,7 @@ export function parseKillmail(raw: unknown, shipName: (typeId: number) => string
     victim: row.victim ? pilot(row.victim.character_id) : null,
     position: row.victim ? position(row.victim.position) : null,
     attackers,
+    ships,
     npc: row.zkb?.npc === true,
   };
 }

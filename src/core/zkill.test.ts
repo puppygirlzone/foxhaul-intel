@@ -16,7 +16,10 @@ it("parses a killmail and rejects an error payload", () => {
       killmail_time: "2026-12-18T00:00:00Z",
       solar_system_id: 30000142,
       victim: { character_id: 7, ship_type_id: 20185, position: { x: 1, y: 2, z: 3 } },
-      attackers: [{ character_id: 8, final_blow: true }],
+      attackers: [
+        { character_id: 8, final_blow: true, ship_type_id: 587 },
+        { ship_type_id: 670 },
+      ],
       zkb: { npc: false },
     },
   ]);
@@ -24,7 +27,9 @@ it("parses a killmail and rejects an error payload", () => {
   expect(parsed.ok).toBe(true);
   if (!parsed.ok) return;
   expect(parsed.kills[0].shipName).toBe("Charon");
+  expect(parsed.kills[0].attackers).toHaveLength(1);
   expect(parsed.kills[0].attackers[0].id).toBe(8);
+  expect(parsed.kills[0].ships).toBe(3);
   expect(parseKillList(JSON.stringify({ error: "no" })).ok).toBe(false);
 });
 

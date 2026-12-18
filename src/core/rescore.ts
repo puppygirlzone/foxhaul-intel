@@ -13,6 +13,7 @@ export function rescore(route: ReadyRoute, universe: Universe, kills: Map<number
     kills,
     universe.gatesBySystem,
     universe.isHaulShip,
+    universe.isShip,
     failed,
   );
   const seen = new Set<number>();

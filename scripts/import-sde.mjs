@@ -170,7 +170,18 @@ if (systems.length < 5000 || jumps.length < 1000 || stations.length < 1000 || ga
   throw new Error(`SDE import looked incomplete: ${systems.length} systems, ${jumps.length} jumps, ${stations.length} stations, ${gates.length} gates`);
 }
 
-const data = { version, source: snapshotText[2] || base, systems, jumps, stations, gates, ships, structures };
+// Region ids from 11000000 up are wormhole, abyssal, and void space. None of
+// them have stargates. Hauling only needs highsec, lowsec, and nullsec.
+const kspaceIds = new Set(systems.filter((row) => row[6] < 11000000).map((row) => row[0]));
+const kspace = systems.filter((row) => kspaceIds.has(row[0]));
+const kspaceJumps = jumps.filter((row) => kspaceIds.has(row[0]) && kspaceIds.has(row[1]));
+const kspaceStations = stations.filter((row) => kspaceIds.has(row[2]));
+const kspaceGates = gates.filter((row) => kspaceIds.has(row[0]));
+if (kspace.length < 5000 || kspaceJumps.length < 1000 || kspaceStations.length < 1000) {
+  throw new Error(`K-space slice looked incomplete: ${kspace.length} systems, ${kspaceJumps.length} jumps, ${kspaceStations.length} stations`);
+}
+
+const data = { version, source: snapshotText[2] || base, systems: kspace, jumps: kspaceJumps, stations: kspaceStations, gates: kspaceGates, ships, structures };
 mkdirSync(path.join(root, "public"), { recursive: true });
 mkdirSync(path.join(root, "src-tauri", "resources"), { recursive: true });
 await writeFile(path.join(root, "public", "universe.json"), JSON.stringify(data));
@@ -200,14 +211,14 @@ const insertStructure = db.prepare("INSERT INTO structures VALUES (?, ?)");
 db.exec("BEGIN");
 insertMeta.run("version", version);
 insertMeta.run("source", data.source);
-for (const row of systems) insertSystem.run(...row);
-for (const row of jumps) insertJump.run(...row);
-for (const row of stations) insertStation.run(...row);
-for (const row of gates) insertGate.run(...row);
+for (const row of kspace) insertSystem.run(...row);
+for (const row of kspaceJumps) insertJump.run(...row);
+for (const row of kspaceStations) insertStation.run(...row);
+for (const row of kspaceGates) insertGate.run(...row);
 for (const row of ships) insertShip.run(...row);
 for (const row of structures) insertStructure.run(...row);
 db.exec("COMMIT");
 db.close();
 
-console.log(`wrote ${systems.length} systems, ${jumps.length} jumps, ${stations.length} stations, ${gates.length} gates, ${ships.length} ships, ${structures.length} structures`);
+console.log(`wrote ${kspace.length} systems, ${kspaceJumps.length} jumps, ${kspaceStations.length} stations, ${kspaceGates.length} gates, ${ships.length} ships, ${structures.length} structures`);
 console.log(version);

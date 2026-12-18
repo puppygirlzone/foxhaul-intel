@@ -25,3 +25,7 @@ export function isHaulGroup(groupName: string, shipName: string): boolean {
   if (shipName === "Bowhead" || shipName === "Avalanche") return true;
   return HAUL_GROUPS.has(groupName);
 }
+
+export function isShipGroup(groupName: string): boolean {
+  return groupName !== "Capsule";
+}

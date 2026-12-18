@@ -1,5 +1,5 @@
 import { buildGraph, findRoute, type FoundRoute, type Graph, type RouteMode, type RouteSystem } from "./route.ts";
-import { isHaulGroup } from "./ships.ts";
+import { isHaulGroup, isShipGroup } from "./ships.ts";
 import type { GatePoint } from "./kills.ts";
 
 export type UniverseData = {
@@ -45,12 +45,26 @@ export type Universe = {
   gatesBySystem: Map<number, GatePoint[]>;
   shipName: (typeId: number) => string;
   isHaulShip: (typeId: number) => boolean;
+  isShip: (typeId: number) => boolean;
   structureName: (typeId: number) => string | null;
   resolve: (query: string) => ResolvedQuery;
   suggest: (query: string) => Suggestion[];
   route: (origin: number, dest: number, mode: RouteMode, avoid: ReadonlySet<number>) => FoundRoute;
   connected: (from: number, to: number) => boolean;
 };
+
+function fold(value: string): string {
+  return value.trim().toLocaleLowerCase("en");
+}
+
+export function searchSuggestions(universe: Universe, query: string): Suggestion[] {
+  const trimmed = query.trim();
+  if (trimmed.length < 2) return [];
+  const resolved = universe.resolve(trimmed);
+  if (resolved.kind === "station" && resolved.station.name === trimmed) return [];
+  if (resolved.kind === "system" && resolved.system.name === trimmed) return [];
+  return universe.suggest(trimmed);
+}
 
 export function buildUniverse(data: UniverseData): Universe {
   const systems: SystemRec[] = data.systems.map(([id, name, security, x, y, z, regionId]) => ({
@@ -63,13 +77,13 @@ export function buildUniverse(data: UniverseData): Universe {
     regionId,
   }));
   const systemsById = new Map(systems.map((system) => [system.id, system]));
-  const systemsByName = new Map(systems.map((system) => [system.name.toLowerCase(), system]));
+  const systemsByName = new Map(systems.map((system) => [fold(system.name), system]));
   const stations: StationRec[] = data.stations.map(([id, name, systemId]) => ({ id, name, systemId }));
   const stationsByName = new Map<string, StationRec>();
   const stationsById = new Map<number, StationRec>();
   for (const station of stations) {
     stationsById.set(station.id, station);
-    if (!stationsByName.has(station.name.toLowerCase())) stationsByName.set(station.name.toLowerCase(), station);
+    if (!stationsByName.has(fold(station.name))) stationsByName.set(fold(station.name), station);
   }
 
   const gatesBySystem = new Map<number, GatePoint[]>();
@@ -106,25 +120,25 @@ export function buildUniverse(data: UniverseData): Universe {
       if (system) return { kind: "system", system };
       return { kind: "missing" };
     }
-    const station = stationsByName.get(trimmed.toLowerCase());
+    const station = stationsByName.get(fold(trimmed));
     if (station) {
       const system = systemForStation(station);
       if (system) return { kind: "station", station, system };
     }
-    const system = systemsByName.get(trimmed.toLowerCase());
+    const system = systemsByName.get(fold(trimmed));
     if (system) return { kind: "system", system };
     return { kind: "missing" };
   }
 
   function suggest(query: string): Suggestion[] {
-    const needle = query.trim().toLowerCase();
+    const needle = fold(query);
     if (needle.length < 2) return [];
-    const prefix = names.filter((entry) => entry.name.toLowerCase().startsWith(needle)).slice(0, 8);
+    const prefix = names.filter((entry) => fold(entry.name).startsWith(needle)).slice(0, 8);
     if (prefix.length >= 5) return prefix;
     const seen = new Set(prefix.map((entry) => `${entry.kind}:${entry.name}`));
     const contains = names.filter((entry) => {
       const key = `${entry.kind}:${entry.name}`;
-      return !seen.has(key) && entry.name.toLowerCase().includes(needle);
+      return !seen.has(key) && fold(entry.name).includes(needle);
     });
     return [...prefix, ...contains].slice(0, 8);
   }
@@ -142,6 +156,11 @@ export function buildUniverse(data: UniverseData): Universe {
       const ship = ships.get(typeId);
       if (!ship) return false;
       return isHaulGroup(ship.groupName, ship.name);
+    },
+    isShip(typeId) {
+      const ship = ships.get(typeId);
+      if (!ship) return false;
+      return isShipGroup(ship.groupName);
     },
     structureName(typeId) {
       return structures.get(typeId) ?? null;

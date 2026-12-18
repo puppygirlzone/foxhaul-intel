@@ -12,6 +12,8 @@ export type Kill = {
   victim: Pilot | null;
   position: { x: number; y: number; z: number } | null;
   attackers: Pilot[];
+  /** Victim plus every attacker entry. Each entry is one ship. */
+  ships: number;
   npc: boolean;
 };
 
@@ -52,6 +54,7 @@ export function scoreSystem(
   kills: Kill[],
   gates: GatePoint[],
   isHaulShip: (shipTypeId: number) => boolean,
+  isShip: (shipTypeId: number) => boolean,
   checked: boolean,
 ): SystemThreat {
   const labels: ThreatLabel[] = [];
@@ -60,7 +63,7 @@ export function scoreSystem(
 
   const nearGate = new Map<number, number>();
   for (const kill of playerKills) {
-    if (!kill.position) continue;
+    if (!kill.position || !isShip(kill.shipTypeId)) continue;
     gates.forEach((gate, index) => {
       if (gate.systemId !== systemId) return;
       if (distance(kill.position!, gate) <= CAMP_RADIUS_METERS) {
@@ -86,6 +89,7 @@ export function scoreRoute(
   killsBySystem: Map<number, Kill[]>,
   gatesBySystem: Map<number, GatePoint[]>,
   isHaulShip: (shipTypeId: number) => boolean,
+  isShip: (shipTypeId: number) => boolean,
   failed: ReadonlySet<number>,
 ): Map<number, SystemThreat> {
   const threats = new Map<number, SystemThreat>();
@@ -97,6 +101,7 @@ export function scoreRoute(
         killsBySystem.get(systemId) ?? [],
         gatesBySystem.get(systemId) ?? [],
         isHaulShip,
+        isShip,
         !failed.has(systemId),
       ),
     );
