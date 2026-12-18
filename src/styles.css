@@ -264,6 +264,14 @@ textarea { min-height: 5.5rem; resize: vertical; }
 .dock-headline { margin: 0.35rem 0; font-size: 1.02rem; }
 
 .kills { display: grid; gap: 0.45rem; }
+.kill-scroll {
+  max-height: min(46vh, 480px);
+  overflow: auto;
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+  padding-right: 0.15rem;
+}
 .kill {
   display: grid;
   gap: 0.35rem;

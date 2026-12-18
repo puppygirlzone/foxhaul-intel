@@ -25,7 +25,7 @@ function fit(systems: Array<{ x: number; z: number }>, width: number, height: nu
   const bounds = boundsOf(systems);
   const worldW = Math.max(bounds.maxX - bounds.minX, 1);
   const worldH = Math.max(bounds.maxZ - bounds.minZ, 1);
-  const fitted = 0.86 * Math.min(width / worldW, height / worldH);
+  const fitted = 0.96 * Math.min(width / worldW, height / worldH);
   return {
     cx: (bounds.minX + bounds.maxX) / 2,
     cy: (bounds.minZ + bounds.maxZ) / 2,

@@ -51,34 +51,37 @@ export function KillList({
         ) : null}
       </div>
       {note ? <p className="muted">{note}</p> : null}
-      {kills.length === 0 ? <p className="muted">No kills in this window.</p> : null}
-      {kills.slice(0, 40).map((kill) => {
-        const finalBlow = kill.attackers[0] ?? null;
-        return (
-          <article key={kill.id} className="kill">
-            <div className="kill-top">
-              <button type="button" className="link kill-ship" onClick={() => onOpen(killUrl(kill.id))}>
-                {kill.shipName}
-              </button>
-              <time className="kill-time" dateTime={kill.time}>{when(kill.time)}</time>
-            </div>
-            <div className="hop-badges">
-              <span className="badge count">{shipTag(kill.ships)}</span>
-              {isPod(kill) ? <span className="badge muted">Pod</span> : null}
-              {kill.npc ? <span className="badge muted">NPC</span> : null}
-            </div>
-            <div className="pilot-row">
-              {kill.victim?.id ? <PilotLink pilot={kill.victim} onOpen={onOpen} /> : <span className="muted">No pilot</span>}
-              {finalBlow?.id ? (
-                <>
-                  <span className="muted">by</span>
-                  <PilotLink pilot={finalBlow} onOpen={onOpen} />
-                </>
-              ) : null}
-            </div>
-          </article>
-        );
-      })}
+      {kills.length === 0 ? <p className="muted">No kills in this window.</p> : (
+        <div className="kill-scroll">
+          {kills.slice(0, 40).map((kill) => {
+            const finalBlow = kill.attackers[0] ?? null;
+            return (
+              <article key={kill.id} className="kill">
+                <div className="kill-top">
+                  <button type="button" className="link kill-ship" onClick={() => onOpen(killUrl(kill.id))}>
+                    {kill.shipName}
+                  </button>
+                  <time className="kill-time" dateTime={kill.time}>{when(kill.time)}</time>
+                </div>
+                <div className="hop-badges">
+                  <span className="badge count">{shipTag(kill.ships)}</span>
+                  {isPod(kill) ? <span className="badge muted">Pod</span> : null}
+                  {kill.npc ? <span className="badge muted">NPC</span> : null}
+                </div>
+                <div className="pilot-row">
+                  {kill.victim?.id ? <PilotLink pilot={kill.victim} onOpen={onOpen} /> : <span className="muted">No pilot</span>}
+                  {finalBlow?.id ? (
+                    <>
+                      <span className="muted">by</span>
+                      <PilotLink pilot={finalBlow} onOpen={onOpen} />
+                    </>
+                  ) : null}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
