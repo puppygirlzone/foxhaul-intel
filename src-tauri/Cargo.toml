@@ -3,6 +3,7 @@ name = "foxhaul-intel"
 version = "0.1.8"
 description = "Haul route check for EVE Online"
 authors = ["FoxHaul"]
+license-file = "../LICENSE"
 edition = "2021"
 
 [lib]
